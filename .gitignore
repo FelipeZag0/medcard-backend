@@ -1,0 +1,31 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente (nunca versionar)
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+build/
+
+# Testes
+coverage/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Artefatos locais de tooling (configurações de IDE, etc.)
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
