@@ -1,0 +1,25 @@
+{
+  "name": "medcard-backend",
+  "version": "1.0.0",
+  "description": "MedCard — API REST de informações clínicas de emergência",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "build": "echo 'Backend não requer etapa de build'",
+    "test": "jest --runInBand --forceExit",
+    "lint": "eslint src"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": ["**/tests/**/*.test.js"]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FelipeZag0/medcard-backend.git"
+  },
+  "author": "Felipe Zago",
+  "license": "ISC",
+  "dependencies": {},
+  "devDependencies": {}
+}
