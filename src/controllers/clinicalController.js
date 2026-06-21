@@ -27,4 +27,22 @@ async function get(req, res, next) {
   }
 }
 
-module.exports = { create, update, get };
+async function getQRCode(req, res, next) {
+  try {
+    const data = await clinicalService.getQRCode(req.user.id);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updatePublicPassword(req, res, next) {
+  try {
+    await clinicalService.updatePublicPassword(req.user.id, req.body);
+    res.json({ message: 'Senha pública atualizada com sucesso.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { create, update, get, getQRCode, updatePublicPassword };

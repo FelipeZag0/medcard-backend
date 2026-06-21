@@ -5,6 +5,7 @@ const errorHandler = require('./middlewares/errorHandler');
 const authRoutes = require('./routes/auth');
 const accountRoutes = require('./routes/account');
 const clinicalRoutes = require('./routes/clinical');
+const publicRoutes = require('./routes/public');
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/auth', authRoutes);
 app.use('/account', accountRoutes);
 app.use('/clinical-profile', clinicalRoutes);
+app.use('/public', publicRoutes);
 
 app.use(errorHandler);
 

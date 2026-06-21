@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const QRCode = require('qrcode');
 const { randomUUID } = require('crypto');
 const pool = require('../db/pool');
 
@@ -84,4 +85,50 @@ async function getProfile(userId) {
   return rows[0];
 }
 
-module.exports = { createProfile, updateProfile, getProfile };
+async function getQRCode(userId) {
+  const profile = await getProfile(userId);
+  const publicUrl = `${process.env.FRONTEND_URL}/p/${profile.public_slug}`;
+  // QR contém só o link, nunca a senha (RF07)
+  const qr = await QRCode.toDataURL(publicUrl);
+  return { qr, url: publicUrl, slug: profile.public_slug };
+}
+
+async function updatePublicPassword(userId, { public_password }) {
+  if (!public_password || public_password.length < 4) {
+    throw httpError('A senha pública deve ter no mínimo 4 caracteres.', 400);
+  }
+  const public_password_hash = await bcrypt.hash(public_password, SALT_ROUNDS);
+  const { rows } = await pool.query(
+    `UPDATE clinical_profiles SET public_password_hash=$1, updated_at=NOW()
+     WHERE user_id=$2 RETURNING id`,
+    [public_password_hash, userId]
+  );
+  if (rows.length === 0) throw httpError('Perfil clínico não encontrado.', 404);
+}
+
+async function getPublicProfile(slug, password) {
+  if (!password) throw httpError('Senha pública é obrigatória.', 400);
+
+  const { rows } = await pool.query(
+    `SELECT cp.*, u.name, u.surname
+     FROM clinical_profiles cp
+     JOIN users u ON u.id = cp.user_id
+     WHERE cp.public_slug = $1`,
+    [slug]
+  );
+
+  if (rows.length === 0) throw httpError('Perfil não encontrado ou indisponível.', 404);
+
+  const profile = rows[0];
+  const valid = await bcrypt.compare(password, profile.public_password_hash);
+  if (!valid) throw httpError('Senha pública incorreta.', 401);
+
+  // Nunca expõe hashes (RF10/RF12)
+  const { public_password_hash: _h, user_id: _u, ...safe } = profile;
+  return safe;
+}
+
+module.exports = {
+  createProfile, updateProfile, getProfile,
+  getQRCode, updatePublicPassword, getPublicProfile,
+};
