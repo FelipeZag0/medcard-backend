@@ -96,5 +96,8 @@ describe('clinicalService.getPublicProfile', () => {
     expect(safe).toMatchObject({ name: 'Ana', gender: 'Feminino' });
     expect(safe.public_password_hash).toBeUndefined();
     expect(safe.user_id).toBeUndefined();
+    // Metadados internos não são expostos na página pública.
+    expect(safe.id).toBeUndefined();
+    expect(safe.public_slug).toBeUndefined();
   });
 });
