@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "MedCard API",
+    "description": "Coleção completa dos endpoints do MedCard — sistema de compartilhamento de informações clínicas via QR Code.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token",   "value": "",                     "type": "string" },
+    { "key": "slug",    "value": "",                     "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health",
+            "description": "Verifica se a API está no ar."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Cadastro",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Felipe\",\n  \"surname\": \"Zago\",\n  \"email\": \"felipe@example.com\",\n  \"password\": \"Senha@123\"\n}"
+            },
+            "description": "RF01 / US01 — Cria novo usuário. Senha mínima: 8 caracteres."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "  pm.collectionVariables.set('token', res.token);",
+                  "  console.log('Token salvo na variável collection.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"felipe@example.com\",\n  \"password\": \"Senha@123\"\n}"
+            },
+            "description": "RF02 / US02 — Autentica e salva o JWT na variável {{token}}."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "description": "RF11 / US08 — JWT stateless: o cliente descarta o token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfil Clínico",
+      "item": [
+        {
+          "name": "Criar Perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.public_slug) {",
+                  "  pm.collectionVariables.set('slug', res.public_slug);",
+                  "  console.log('Slug salvo:', res.public_slug);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/clinical-profile",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gender\": \"Masculino\",\n  \"emergency_contact\": \"Maria (51) 99999-0000\",\n  \"blood_type\": \"O+\",\n  \"allergies\": \"Dipirona\",\n  \"medications\": \"Nenhum\",\n  \"diseases\": \"Nenhuma\",\n  \"surgeries\": \"Nenhuma\",\n  \"public_password\": \"1234\"\n}"
+            },
+            "description": "RF03 / US03 — Cria perfil clínico. Gera public_slug e armazena senha pública com bcrypt separado."
+          }
+        },
+        {
+          "name": "Visualizar Perfil",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clinical-profile",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "description": "RF08 / US10 — Retorna o perfil clínico do usuário autenticado."
+          }
+        },
+        {
+          "name": "Editar Perfil",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/clinical-profile",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gender\": \"Masculino\",\n  \"emergency_contact\": \"Maria (51) 99999-0000\",\n  \"blood_type\": \"A+\",\n  \"allergies\": \"Penicilina\",\n  \"medications\": \"Losartana 50mg\",\n  \"diseases\": \"Hipertensão\",\n  \"surgeries\": \"Nenhuma\"\n}"
+            },
+            "description": "RF08 / US09 — Atualiza campos clínicos. Não altera slug nem senha pública."
+          }
+        },
+        {
+          "name": "QR Code",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clinical-profile/qrcode",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "description": "RF04 / RF07 / US04 — Retorna QR Code (data URL) com a URL pública. O QR nunca contém a senha."
+          }
+        },
+        {
+          "name": "Atualizar Senha Pública",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/clinical-profile/public-password",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public_password\": \"nova1234\"\n}"
+            },
+            "description": "RF05 / US05 — Atualiza a senha pública com hash bcrypt separado da senha de login."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Acesso Público",
+      "item": [
+        {
+          "name": "Visualizar Perfil Público",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/public/{{slug}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"1234\"\n}"
+            },
+            "description": "RF06 / RF10 / RF12 / US06 — Acesso público ao perfil via slug. Requer senha pública. Retorna dados clínicos sem hashes."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conta",
+      "item": [
+        {
+          "name": "Excluir Conta",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/account",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "description": "RF09 / US07 — Exclui a conta e o perfil clínico em cascata. O link público fica indisponível."
+          }
+        }
+      ]
+    }
+  ]
+}
