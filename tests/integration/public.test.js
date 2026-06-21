@@ -28,6 +28,8 @@ describe('POST /public/:slug', () => {
     expect(res.body).toMatchObject({ name: 'Ana', gender: 'Feminino' });
     expect(res.body.public_password_hash).toBeUndefined();
     expect(res.body.user_id).toBeUndefined();
+    expect(res.body.id).toBeUndefined();
+    expect(res.body.public_slug).toBeUndefined();
   });
 
   it('rejeita senha pública incorreta (401)', async () => {

@@ -9,6 +9,13 @@ function httpError(message, status) {
   return Object.assign(new Error(message), { status });
 }
 
+// Campos exibidos na página pública (RF12). Exclui metadados internos
+// (id, public_slug, user_id, hashes, updated_at) que não interessam ao visitante.
+const PUBLIC_PROFILE_FIELDS = [
+  'name', 'surname', 'gender', 'blood_type', 'emergency_contact',
+  'allergies', 'medications', 'diseases', 'surgeries',
+];
+
 async function createProfile(userId, data) {
   const {
     gender, emergency_contact, blood_type,
@@ -123,9 +130,10 @@ async function getPublicProfile(slug, password) {
   const valid = await bcrypt.compare(password, profile.public_password_hash);
   if (!valid) throw httpError('Senha pública incorreta.', 401);
 
-  // Nunca expõe hashes (RF10/RF12)
-  const { public_password_hash: _h, user_id: _u, ...safe } = profile;
-  return safe;
+  // Retorna apenas os campos de exibição pública (RF12); nunca hashes nem metadados.
+  return Object.fromEntries(
+    PUBLIC_PROFILE_FIELDS.map((field) => [field, profile[field]])
+  );
 }
 
 module.exports = {
