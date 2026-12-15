@@ -1,6 +1,36 @@
 # MedCard — Backend
 
-API REST para compartilhamento de informações clínicas de emergência via QR Code.
+API REST do MedCard, um cartão de saúde digital. O usuário cadastra suas informações clínicas de emergência e gera um **QR Code protegido por senha**. Quem socorre escaneia o código e vê o essencial pelo celular.
+
+🔗 **Demo:** [medcard-frontend.vercel.app](https://medcard-frontend.vercel.app) · Interface web: [medcard-frontend](https://github.com/FelipeZag0/medcard-frontend)
+
+<p>
+  <img src="docs/screenshots/qrcode.png" alt="Tela de geração do QR Code" width="520">
+  &nbsp;
+  <img src="docs/screenshots/publico-ficha.png" alt="Ficha clínica pública no celular" width="200">
+</p>
+
+<sub>Dados fictícios gerados pelo <code>npm run seed</code>.</sub>
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    U[Usuário<br/>React SPA] -- JWT --> API
+    S[Socorrista<br/>escaneia o QR Code] -- slug + senha pública --> API
+    subgraph API[Express 5]
+        R[routes] --> M[middlewares<br/>auth JWT · rate limit · erros]
+        M --> C[controllers]
+        C --> SV[services<br/>regras de negócio]
+    end
+    SV --> DB[(PostgreSQL<br/>users · clinical_profiles)]
+```
+
+O código está organizado em camadas: `routes`, `middlewares`, `controllers`, `services` e `db`. Os controllers só tratam HTTP; as regras (hash de senhas, geração do slug público, validações) ficam nos services, que acessam o banco por SQL parametrizado via `pg`.
+
+- **Área autenticada** (`/auth`, `/account`, `/clinical-profile`): JWT no header `Authorization`.
+- **Acesso público** (`/public/:slug`): sem conta, protegido pela senha pública do perfil (bcrypt). Só expõe os dados de emergência.
+- **CI**: GitHub Actions roda lint e a suíte de testes (Jest + Supertest com PostgreSQL 16 real) em pushes e PRs para `main` e `develop`.
 
 ## Stack
 
