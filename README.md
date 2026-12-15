@@ -2,7 +2,7 @@
 
 API REST do MedCard, um cartão de saúde digital. O usuário cadastra suas informações clínicas de emergência e gera um **QR Code protegido por senha**. Quem socorre escaneia o código e vê o essencial pelo celular.
 
-Interface web: [medcard-frontend](https://github.com/FelipeZag0/medcard-frontend)
+🔗 **Demo:** [medcard-frontend.vercel.app](https://medcard-frontend.vercel.app) · Interface web: [medcard-frontend](https://github.com/FelipeZag0/medcard-frontend)
 
 <p>
   <img src="docs/screenshots/qrcode.png" alt="Tela de geração do QR Code" width="520">
